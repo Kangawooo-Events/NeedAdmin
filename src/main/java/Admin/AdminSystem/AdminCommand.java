@@ -21,7 +21,7 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.List;
 import java.util.Optional;
 
-public class HelpCommand implements CommandExecutor {
+public class AdminCommand implements CommandExecutor {
     private final String[] helpLore = {"left:accept", "right:reply", "shift:delete"};
 
     public static class AdminData {
@@ -130,7 +130,6 @@ public class HelpCommand implements CommandExecutor {
             return;
         }
 
-
         AdminData.removeValues(commandPlayer);
         commandPlayer.sendMessage(ChatColor.AQUA + "" + ChatColor.ITALIC + "Your request has been cancelled");
         AdminData.sendToAdmins(commandPlayer.getName() + " has cancelled their request for help");
@@ -153,7 +152,7 @@ public class HelpCommand implements CommandExecutor {
             return;
         }
 
-        Inventory AdminUI = Bukkit.createInventory(commandPlayer, 54, "Help Center");
+        Inventory AdminUI = Bukkit.createInventory(commandPlayer, 54, "NeedAdmin");
 
         int index = 0;
         boolean isEmpty = true;

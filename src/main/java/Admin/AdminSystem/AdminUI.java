@@ -5,11 +5,9 @@ import org.bukkit.*;
 
 import org.bukkit.block.Block;
 import org.bukkit.block.Sign;
-import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
@@ -43,7 +41,7 @@ public class AdminUI implements Listener {
         ItemMeta itemMeta = clickedItem.getItemMeta();
         String helpPlayerName = ChatColor.stripColor(itemMeta.getDisplayName());
 
-        if (e.getView().getTitle().equals("Help Center")) {
+        if (e.getView().getTitle().equals("NeedAdmin")) {
             Player target = Bukkit.getPlayer(helpPlayerName);
 
             if (target == null) {
@@ -100,7 +98,7 @@ public class AdminUI implements Listener {
         responseMap.put(player.getUniqueId(), target.getUniqueId());
         Bukkit.getScheduler().runTask(plugin, () -> {
             player.openSign(sign);
-        });;
+        });
     }
 
     private void removeRequest(InventoryClickEvent e, Player player, Player helpPlayer) {
@@ -109,7 +107,7 @@ public class AdminUI implements Listener {
         if (ChatColor.valueOf(helpPlayer.getPersistentDataContainer().get(new NamespacedKey("request", "colour"), PersistentDataType.STRING).toUpperCase()) != ChatColor.GREEN)
             helpPlayer.sendMessage(ChatColor.RED + "" + ChatColor.ITALIC +  "Your request has been denied");
 
-        HelpCommand.AdminData.removeValues(helpPlayer);
+        AdminCommand.AdminData.removeValues(helpPlayer);
 
         if (e.getCurrentItem() != null)
             e.getClickedInventory().setItem(e.getSlot(), null);

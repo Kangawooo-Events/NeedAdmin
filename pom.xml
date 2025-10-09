@@ -5,8 +5,8 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>MCTest</groupId>
-    <artifactId>AdminSystem</artifactId>
-    <version>1.4</version>
+    <artifactId>NeedAdmin</artifactId>
+    <version>1.5</version>
     <packaging>jar</packaging>
 
     <name>AdminSystem</name>
