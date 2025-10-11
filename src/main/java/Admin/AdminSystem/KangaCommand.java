@@ -107,7 +107,7 @@ public class KangaCommand implements CommandExecutor {
     }
 
     private void clearRequestsCommand(Player commandPlayer) {
-        if (commandPlayer.getUniqueId() != kangaUUID) {
+        if (!commandPlayer.getUniqueId().equals(kangaUUID)) {
             commandPlayer.sendMessage(ChatColor.RED + "Only Kanga is able to use this command");
             return;
         }
@@ -154,7 +154,7 @@ public class KangaCommand implements CommandExecutor {
     }
 
     private void viewQueue(Player commandPlayer) {
-        if (commandPlayer.getUniqueId() != kangaUUID) {
+        if (!commandPlayer.getUniqueId().equals(kangaUUID)) {
             commandPlayer.sendMessage(ChatColor.RED + "Only Kanga is able to use this command");
             return;
         }
