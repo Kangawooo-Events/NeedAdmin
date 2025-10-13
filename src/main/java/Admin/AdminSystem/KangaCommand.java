@@ -38,7 +38,7 @@ public class KangaCommand implements CommandExecutor {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 if (player.getPersistentDataContainer().has(new NamespacedKey("kangarequest", "colour"))) {
                     if (ChatColor.valueOf(player.getPersistentDataContainer().get(new NamespacedKey("kangarequest", "colour"), PersistentDataType.STRING).toUpperCase()) == ChatColor.RED)
-                        player.sendMessage(ChatColor.RED + "" + ChatColor.ITALIC + "Your request has been denied by Kanga");
+                        player.sendMessage(ChatColor.GOLD + "" + ChatColor.ITALIC + "[NEEDKANGA] Your request has been denied by Kanga");
                     isEmpty = false;
                     removeValues(player);
                 }
@@ -84,7 +84,7 @@ public class KangaCommand implements CommandExecutor {
             return;
         Player kanga = Bukkit.getPlayer(kangaUUID);
         if (kanga == null || !kanga.isOnline()) {
-            commandPlayer.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "Kanga isn't online");
+            commandPlayer.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] Kanga isn't online");
             return;
         }
         String message = "";
@@ -100,22 +100,22 @@ public class KangaCommand implements CommandExecutor {
         commandPlayer.getPersistentDataContainer().set(new NamespacedKey("kangarequest", "message"), PersistentDataType.STRING, message);
         commandPlayer.getPersistentDataContainer().set(new NamespacedKey("kangarequest", "colour"), PersistentDataType.STRING, ChatColor.RED.getName());
 
-        commandPlayer.sendMessage(ChatColor.AQUA + "" + ChatColor.ITALIC + "Your request has been sent");
-        kanga.sendMessage(commandPlayer.getName() + " has sent a request for help");
+        commandPlayer.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] Your request has been sent");
+        kanga.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] " + commandPlayer.getName() + " has sent a request for help");
         kanga.sendTitle(ChatColor.GOLD + commandPlayer.getName(), ChatColor.WHITE + "has sent a request for help", 10, 20, 10);
 
     }
 
     private void clearRequestsCommand(Player commandPlayer) {
         if (!commandPlayer.getUniqueId().equals(kangaUUID)) {
-            commandPlayer.sendMessage(ChatColor.RED + "Only Kanga is able to use this command");
+            commandPlayer.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] Only Kanga is able to use this command");
             return;
         }
 
         if (KangaData.clearRequests())
-            commandPlayer.sendMessage(ChatColor.RED + "Queue is empty");
+            commandPlayer.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] Queue is empty");
         else
-            commandPlayer.sendMessage(ChatColor.AQUA + "" + ChatColor.ITALIC + "All requests have been cleared");
+            commandPlayer.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] All requests have been cleared");
 
     }
 
@@ -125,25 +125,25 @@ public class KangaCommand implements CommandExecutor {
 
         Player kanga = Bukkit.getPlayer(kangaUUID);
         if (kanga == null || !kanga.isOnline()) {
-            commandPlayer.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "Kanga isn't online");
+            commandPlayer.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] Kanga isn't online");
             return;
         }
         if (!commandPlayer.getPersistentDataContainer().has(new NamespacedKey("kangarequest", "colour"))) {
-            commandPlayer.sendMessage(ChatColor.RED + "You have no requests sent");
+            commandPlayer.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] You have no requests sent");
             return;
         }
 
 
         KangaData.removeValues(commandPlayer);
-        commandPlayer.sendMessage(ChatColor.AQUA + "" + ChatColor.ITALIC + "Your request has been cancelled");
+        commandPlayer.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] Your request has been cancelled");
 
-        kanga.sendMessage(commandPlayer.getName() + " has cancelled their request for help");
+        kanga.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] " + commandPlayer.getName() + " has cancelled their request for help");
     }
 
     private void helpMessage(Player commandPlayer) {
         if (!commandPlayer.isOp())
             return;
-        commandPlayer.sendMessage(ChatColor.AQUA + "Commands (For Admins): " +
+        commandPlayer.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] Commands (For Admins): " +
                 "\n - request <message> -> sends a message to Kanga " +
                 "\n - cancel -> cancels request sent " +
                 "\n - queue -> allows Kanga to see all requests sent" +
@@ -155,7 +155,7 @@ public class KangaCommand implements CommandExecutor {
 
     private void viewQueue(Player commandPlayer) {
         if (!commandPlayer.getUniqueId().equals(kangaUUID)) {
-            commandPlayer.sendMessage(ChatColor.RED + "Only Kanga is able to use this command");
+            commandPlayer.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] Only Kanga is able to use this command");
             return;
         }
 
@@ -199,7 +199,7 @@ public class KangaCommand implements CommandExecutor {
             }
         }
         if (isEmpty) {
-            commandPlayer.sendMessage(ChatColor.RED + "Queue is empty");
+            commandPlayer.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] Queue is empty");
             return;
         }
 

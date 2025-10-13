@@ -36,13 +36,7 @@ public class AdminCommand implements CommandExecutor {
                 if (!player.isOp())
                     continue;
 
-                TextComponent adminMessage = new TextComponent(message);
-                adminMessage.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/needadmin queue"));
-
-                adminMessage.setItalic(true);
-                adminMessage.setColor(ChatColor.GRAY);
-
-                player.spigot().sendMessage(adminMessage);
+                player.sendMessage(message);
             }
         }
 
@@ -52,7 +46,7 @@ public class AdminCommand implements CommandExecutor {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 if (player.getPersistentDataContainer().has(new NamespacedKey("request", "colour"))) {
                     if (ChatColor.valueOf(player.getPersistentDataContainer().get(new NamespacedKey("request", "colour"), PersistentDataType.STRING).toUpperCase()) == ChatColor.RED)
-                        player.sendMessage(ChatColor.RED + "" + ChatColor.ITALIC + "Your request has been denied");
+                        player.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] " + "Your request has been denied");
                     isEmpty = false;
                     removeValues(player);
                 }
@@ -107,32 +101,32 @@ public class AdminCommand implements CommandExecutor {
         commandPlayer.getPersistentDataContainer().set(new NamespacedKey("request", "message"), PersistentDataType.STRING, message);
         commandPlayer.getPersistentDataContainer().set(new NamespacedKey("request", "colour"), PersistentDataType.STRING, ChatColor.RED.getName());
 
-        commandPlayer.sendMessage(ChatColor.AQUA + "" + ChatColor.ITALIC + "Your request has been sent");
-        AdminData.sendToAdmins(commandPlayer.getName() + " has sent a request for help");
+        commandPlayer.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] Your request has been sent");
+        AdminData.sendToAdmins(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] " + commandPlayer.getName() + " has sent a request for help");
     }
 
     private void clearRequestsCommand(Player commandPlayer) {
         if (!commandPlayer.isOp()) {
-            commandPlayer.sendMessage(ChatColor.RED + "Only Admins are able to use this command");
+            commandPlayer.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] Only Admins are able to use this command");
             return;
         }
 
         if (AdminData.clearRequests())
-            commandPlayer.sendMessage(ChatColor.RED + "Queue is empty");
+            commandPlayer.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] Queue is empty");
         else
-            commandPlayer.sendMessage(ChatColor.AQUA + "" + ChatColor.ITALIC + "All requests have been cleared");
+            commandPlayer.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] All requests have been cleared");
 
     }
 
     private void cancelRequest(Player commandPlayer) {
         if (!commandPlayer.getPersistentDataContainer().has(new NamespacedKey("request", "colour"))) {
-            commandPlayer.sendMessage(ChatColor.RED + "You have no requests sent");
+            commandPlayer.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] You have no requests sent");
             return;
         }
 
         AdminData.removeValues(commandPlayer);
-        commandPlayer.sendMessage(ChatColor.AQUA + "" + ChatColor.ITALIC + "Your request has been cancelled");
-        AdminData.sendToAdmins(commandPlayer.getName() + " has cancelled their request for help");
+        commandPlayer.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] Your request has been cancelled");
+        AdminData.sendToAdmins(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] " + commandPlayer.getName() + " has cancelled their request for help");
     }
 
     private void helpMessage(Player commandPlayer) {
@@ -148,7 +142,7 @@ public class AdminCommand implements CommandExecutor {
 
     private void viewQueue(Player commandPlayer) {
         if (!commandPlayer.isOp()) {
-            commandPlayer.sendMessage(ChatColor.RED + "Only Admins are able to use this command");
+            commandPlayer.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] Only Admins are able to use this command");
             return;
         }
 
@@ -192,7 +186,7 @@ public class AdminCommand implements CommandExecutor {
             }
         }
         if (isEmpty) {
-            commandPlayer.sendMessage(ChatColor.RED + "Queue is empty");
+            commandPlayer.sendMessage(ChatColor.RED + "" + ChatColor.BOLD+ "[NEEDADMIN] Queue is empty");
             return;
         }
 

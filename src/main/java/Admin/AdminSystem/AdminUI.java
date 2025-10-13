@@ -45,7 +45,7 @@ public class AdminUI implements Listener {
             Player target = Bukkit.getPlayer(helpPlayerName);
 
             if (target == null) {
-                player.sendMessage(ChatColor.ITALIC + "" + ChatColor.RED + "Player is offline");
+                player.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] Player is offline");
             }
 
             else if (e.isShiftClick()) {
@@ -64,15 +64,15 @@ public class AdminUI implements Listener {
 
                 case PLAYER_HEAD:
                     if (player == target) {
-                        player.sendMessage(ChatColor.AQUA + "" + ChatColor.ITALIC + "Can't help self");
+                        player.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] Can't help self");
                         e.setCancelled(true);
                         return;
                     }
 
                     player.teleport(target);
 
-                    player.sendMessage(ChatColor.AQUA + "" + ChatColor.ITALIC + "Now helping " + helpPlayerName);
-                    target.sendMessage(ChatColor.AQUA + "" + ChatColor.ITALIC + "You are being helped by " + player.getName());
+                    player.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] Now helping " + helpPlayerName);
+                    target.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] You are being helped by " + player.getName());
 
                     target.getPersistentDataContainer().set(new NamespacedKey("request", "colour"), PersistentDataType.STRING, ChatColor.GREEN.name());
 
@@ -102,10 +102,10 @@ public class AdminUI implements Listener {
     }
 
     private void removeRequest(InventoryClickEvent e, Player player, Player helpPlayer) {
-        player.sendMessage(ChatColor.GRAY + "" + ChatColor.ITALIC + "You have removed the request from: " + helpPlayer.getName());
+        player.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] You have removed the request from: " + helpPlayer.getName());
 
         if (ChatColor.valueOf(helpPlayer.getPersistentDataContainer().get(new NamespacedKey("request", "colour"), PersistentDataType.STRING).toUpperCase()) != ChatColor.GREEN)
-            helpPlayer.sendMessage(ChatColor.RED + "" + ChatColor.ITALIC +  "Your request has been denied");
+            helpPlayer.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] Your request has been denied");
 
         AdminCommand.AdminData.removeValues(helpPlayer);
 
