@@ -1,5 +1,5 @@
 name: NeedAdmin
-version: '1.5'
+version: '1.5.1'
 main: ollie.needAdmin.NeedAdmin
 api-version: '1.21'
 commands:
