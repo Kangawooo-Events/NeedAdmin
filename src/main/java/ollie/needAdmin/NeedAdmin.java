@@ -21,9 +21,14 @@ public final class NeedAdmin extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTask(this, () -> {
             getCommand("needadmin").setExecutor(new AdminCommand());
             getCommand("needadmin").setTabCompleter((sender, command, alias, args) -> {
+                String[] results = {"request", "queue", "cancel", "help", "clear"};
+                List<String> out = new ArrayList<String>();
+
                 if (args.length == 1)
-                    return List.of("request", "queue", "cancel", "help", "clear");
-                return List.of();
+                    for (String result : results)
+                        if (result.toLowerCase().startsWith(args[0].toLowerCase()))
+                            out.add(result);
+                return out;
             });
 
             getCommand("needkanga").setExecutor(new KangaCommand());
