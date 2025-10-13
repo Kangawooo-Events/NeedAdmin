@@ -11,6 +11,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import org.bukkit.event.Listener;
+
+import java.util.ArrayList;
 import java.util.List;
 
 public final class NeedAdmin extends JavaPlugin implements Listener {
@@ -26,9 +28,14 @@ public final class NeedAdmin extends JavaPlugin implements Listener {
 
             getCommand("needkanga").setExecutor(new KangaCommand());
             getCommand("needkanga").setTabCompleter((sender, command, alias, args) -> {
+                String[] results = {"request", "queue", "cancel", "help", "clear"};
+                List<String> out = new ArrayList<String>();
+
                 if (args.length == 1)
-                    return List.of("request", "queue", "cancel", "help", "clear");
-                return List.of();
+                    for (String result : results)
+                        if (result.toLowerCase().startsWith(args[0].toLowerCase()))
+                            out.add(result);
+                return out;
             });
 
             AdminCommand.AdminData.clearRequests();
