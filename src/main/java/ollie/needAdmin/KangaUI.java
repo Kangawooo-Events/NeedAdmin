@@ -44,7 +44,7 @@ public class KangaUI implements Listener {
             Player target = Bukkit.getPlayer(helpPlayerName);
 
             if (target == null) {
-                player.sendMessage(ChatColor.ITALIC + "" + ChatColor.RED + "Player is offline");
+                player.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] Player is offline");
             }
 
             else if (e.isShiftClick()) {
@@ -63,15 +63,15 @@ public class KangaUI implements Listener {
 
                 case PLAYER_HEAD:
                     if (player == target) {
-                        player.sendMessage(ChatColor.AQUA + "" + ChatColor.ITALIC + "Can't help self");
+                        player.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] Can't help self");
                         e.setCancelled(true);
                         return;
                     }
 
                     player.teleport(target);
 
-                    player.sendMessage(ChatColor.AQUA + "" + ChatColor.ITALIC + "Now helping " + helpPlayerName);
-                    target.sendMessage(ChatColor.AQUA + "" + ChatColor.ITALIC + "You are being helped by " + player.getName());
+                    player.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] Now helping " + helpPlayerName);
+                    target.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] You are being helped by " + player.getName());
 
                     target.getPersistentDataContainer().set(new NamespacedKey("kangarequest", "colour"), PersistentDataType.STRING, ChatColor.GREEN.name());
 
@@ -104,10 +104,10 @@ public class KangaUI implements Listener {
     }
 
     private void removeRequest(InventoryClickEvent e, Player player, Player helpPlayer) {
-        player.sendMessage(ChatColor.GRAY + "" + ChatColor.ITALIC + "You have removed the request from: " + helpPlayer.getName());
+        player.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] You have removed the request from: " + helpPlayer.getName());
 
         if (ChatColor.valueOf(helpPlayer.getPersistentDataContainer().get(new NamespacedKey("kangarequest", "colour"), PersistentDataType.STRING).toUpperCase()) != ChatColor.GREEN)
-            helpPlayer.sendMessage(ChatColor.RED + "" + ChatColor.ITALIC +  "Your request has been denied by Kangawooo");
+            helpPlayer.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "[NEEDKANGA] Your request has been denied by Kangawooo");
 
         KangaCommand.KangaData.removeValues(helpPlayer);
 
