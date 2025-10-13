@@ -1,9 +1,8 @@
-package Admin.AdminSystem;
+package ollie.needAdmin;
 
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
+import org.bukkit.*;
+
+
 import org.bukkit.block.Block;
 import org.bukkit.block.Sign;
 import org.bukkit.entity.Player;
@@ -11,6 +10,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
+
+
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
@@ -20,12 +21,12 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-public class KangaUI implements Listener {
+public class AdminUI implements Listener {
     static final Map<UUID, UUID> responseMap = new HashMap<UUID, UUID>();
     static final Map<UUID, BlockSnapshot> originalBlockMap = new HashMap<>();
     private Plugin plugin;
 
-    public KangaUI(Plugin plugin) {
+    public AdminUI(Plugin plugin) {
         this.plugin = plugin;
     }
 
@@ -40,11 +41,11 @@ public class KangaUI implements Listener {
         ItemMeta itemMeta = clickedItem.getItemMeta();
         String helpPlayerName = ChatColor.stripColor(itemMeta.getDisplayName());
 
-        if (e.getView().getTitle().equals("NeedKanga")) {
+        if (e.getView().getTitle().equals("NeedAdmin")) {
             Player target = Bukkit.getPlayer(helpPlayerName);
 
             if (target == null) {
-                player.sendMessage(ChatColor.ITALIC + "" + ChatColor.RED + "Player is offline");
+                player.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] Player is offline");
             }
 
             else if (e.isShiftClick()) {
@@ -63,17 +64,17 @@ public class KangaUI implements Listener {
 
                 case PLAYER_HEAD:
                     if (player == target) {
-                        player.sendMessage(ChatColor.AQUA + "" + ChatColor.ITALIC + "Can't help self");
+                        player.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] Can't help self");
                         e.setCancelled(true);
                         return;
                     }
 
                     player.teleport(target);
 
-                    player.sendMessage(ChatColor.AQUA + "" + ChatColor.ITALIC + "Now helping " + helpPlayerName);
-                    target.sendMessage(ChatColor.AQUA + "" + ChatColor.ITALIC + "You are being helped by " + player.getName());
+                    player.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] Now helping " + helpPlayerName);
+                    target.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] You are being helped by " + player.getName());
 
-                    target.getPersistentDataContainer().set(new NamespacedKey("kangarequest", "colour"), PersistentDataType.STRING, ChatColor.GREEN.name());
+                    target.getPersistentDataContainer().set(new NamespacedKey("request", "colour"), PersistentDataType.STRING, ChatColor.GREEN.name());
 
                     BukkitScheduler scheduler = Bukkit.getScheduler();
 
@@ -85,31 +86,28 @@ public class KangaUI implements Listener {
     }
 
     private void openMessager(Player player, Player target) {
-        Block block = player.getLocation().add(0, 4, 0).getBlock();
+        Block block = player.getLocation().add(0, 3, 0).getBlock();
 
         BlockSnapshot blockSnapshot = new BlockSnapshot(block.getType(), block.getBlockData());
         originalBlockMap.put(player.getUniqueId(), blockSnapshot);
 
 
         block.setType(Material.OAK_SIGN);
+        Sign sign = (Sign) block.getState();
 
+        responseMap.put(player.getUniqueId(), target.getUniqueId());
         Bukkit.getScheduler().runTask(plugin, () -> {
-            Sign sign = (Sign) block.getState();
-            sign.setEditable(true);
-            sign.update(true);
-
-            responseMap.put(player.getUniqueId(), target.getUniqueId());
             player.openSign(sign);
         });
     }
 
     private void removeRequest(InventoryClickEvent e, Player player, Player helpPlayer) {
-        player.sendMessage(ChatColor.GRAY + "" + ChatColor.ITALIC + "You have removed the request from: " + helpPlayer.getName());
+        player.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] You have removed the request from: " + helpPlayer.getName());
 
-        if (ChatColor.valueOf(helpPlayer.getPersistentDataContainer().get(new NamespacedKey("kangarequest", "colour"), PersistentDataType.STRING).toUpperCase()) != ChatColor.GREEN)
-            helpPlayer.sendMessage(ChatColor.RED + "" + ChatColor.ITALIC +  "Your request has been denied by Kangawooo");
+        if (ChatColor.valueOf(helpPlayer.getPersistentDataContainer().get(new NamespacedKey("request", "colour"), PersistentDataType.STRING).toUpperCase()) != ChatColor.GREEN)
+            helpPlayer.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[NEEDADMIN] Your request has been denied");
 
-        KangaCommand.KangaData.removeValues(helpPlayer);
+        AdminCommand.AdminData.removeValues(helpPlayer);
 
         if (e.getCurrentItem() != null)
             e.getClickedInventory().setItem(e.getSlot(), null);

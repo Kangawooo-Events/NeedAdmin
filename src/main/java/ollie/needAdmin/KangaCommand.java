@@ -1,4 +1,4 @@
-package Admin.AdminSystem;
+package ollie.needAdmin;
 
 import net.md_5.bungee.api.ChatColor;
 

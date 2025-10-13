@@ -1,11 +1,11 @@
 name: NeedAdmin
 version: '1.5'
-main: Admin.AdminSystem.NeedAdmin
+main: ollie.needAdmin.NeedAdmin
 api-version: '1.21'
 commands:
   needadmin:
     description: admin help request
     usage: /<command>
   needkanga:
-    description: admin help request
+    description: kanga help request
     usage: /<command>

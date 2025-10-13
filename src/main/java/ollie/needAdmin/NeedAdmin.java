@@ -1,4 +1,4 @@
-package Admin.AdminSystem;
+package ollie.needAdmin;
 
 import org.bukkit.ChatColor;
 import org.bukkit.Bukkit;
