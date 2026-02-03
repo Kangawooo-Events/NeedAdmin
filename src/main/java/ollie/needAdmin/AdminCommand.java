@@ -16,8 +16,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 public class AdminCommand implements CommandExecutor {
     private final String[] helpLore = {"left:accept", "right:reply", "shift:delete"};
@@ -91,9 +90,6 @@ public class AdminCommand implements CommandExecutor {
         for (int i = 1; i < strings.length; i++)
             message += strings[i] + " ";
 
-        if (message.length() > 50)
-            message = message.substring(0, 46);
-
         message = ChatColor.AQUA + message;
 
         commandPlayer.getPersistentDataContainer().set(new NamespacedKey("request", "message"), PersistentDataType.STRING, message);
@@ -160,21 +156,31 @@ public class AdminCommand implements CommandExecutor {
 
                 playerMeta.setDisplayName(ChatColor.valueOf(player.getPersistentDataContainer().get(new NamespacedKey("request", "colour"), PersistentDataType.STRING).toUpperCase()) + player.getName());
 
-                Optional.ofNullable(
-                        player.getPersistentDataContainer().get(
-                                new NamespacedKey("request", "message"),
-                                PersistentDataType.STRING
-                        )
-                ).ifPresent(msg -> {
-                    playerMeta.setLore(List.of(
-                            ChatColor.AQUA + msg,
-                            "",
-                            ChatColor.GOLD + "" + ChatColor.BOLD + helpLore[0],
-                            ChatColor.GOLD + "" + ChatColor.BOLD + helpLore[1],
-                            ChatColor.GOLD + "" + ChatColor.BOLD + helpLore[2]
-                            ));
-                });
+                String[] msg = player.getPersistentDataContainer().get(new NamespacedKey("request", "message"),PersistentDataType.STRING).split(" ");
+                StringBuilder sb = new StringBuilder();
+                sb.append(ChatColor.AQUA);
 
+                List<String> loreMsg = new ArrayList<>();
+
+                for (int i = 0; i < msg.length; i++) {
+                    sb.append(msg[i] + " ");
+
+                    if (i != 0 && i % 5 == 0) {
+                        loreMsg.add(sb.toString());
+                        sb.setLength(0);
+                        sb.append(ChatColor.AQUA);
+                    }
+                }
+
+                if (!ChatColor.stripColor(sb.toString()).isEmpty())
+                    loreMsg.add(sb.toString());
+                loreMsg.add("");
+
+                loreMsg.add(ChatColor.GOLD + "" + ChatColor.BOLD + helpLore[0]);
+                loreMsg.add(ChatColor.GOLD + "" + ChatColor.BOLD + helpLore[1]);
+                loreMsg.add(ChatColor.GOLD + "" + ChatColor.BOLD + helpLore[2]);
+
+                playerMeta.setLore(loreMsg);
 
                 playerIcon.setItemMeta(playerMeta);
 
