@@ -1,0 +1,11 @@
+name: AdminRequests
+version: '1.0-SNAPSHOT'
+
+main: org.limewolf.adminRequests.AdminRequests
+api-version: '1.21.4'
+load: POSTWORLD
+
+commands:
+  needadmin:
+    description: admin help request
+    usage: /<command>

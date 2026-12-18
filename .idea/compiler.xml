@@ -7,7 +7,7 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="NeedAdmin" />
-        <module name="AdminSystem" />
+        <module name="adminrequests" />
       </profile>
     </annotationProcessing>
   </component>

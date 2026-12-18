@@ -1,11 +1,11 @@
-name: NeedAdmin
-version: '1.5.2'
-main: ollie.needAdmin.NeedAdmin
-api-version: '1.21'
+name: AdminRequests
+version: '${project.version}'
+
+main: org.limewolf.adminRequests.AdminRequests
+api-version: '1.21.4'
+load: POSTWORLD
+
 commands:
   needadmin:
     description: admin help request
-    usage: /<command>
-  needkanga:
-    description: kanga help request
     usage: /<command>
