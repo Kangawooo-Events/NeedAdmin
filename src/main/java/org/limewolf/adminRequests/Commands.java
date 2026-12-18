@@ -20,7 +20,7 @@ import java.util.List;
 
 public class Commands implements CommandExecutor {
     static String feedbackHeader = ChatColor.GRAY + "" + ChatColor.ITALIC + "[NeedAdmin] ";
-    private final String[] instructionTooltips = {"Left: Accept", "Right: Cancel"};
+    private final String[] instructionTooltips = {ChatColor.AQUA + "Left Click: Teleport", ChatColor.AQUA + "Right Click: Cancel"};
 
     @Override
     public boolean onCommand(@NonNull CommandSender commandSender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
@@ -45,14 +45,13 @@ public class Commands implements CommandExecutor {
                     if (sender.isOp() && args[1] != null) {
                         Player targetPlayer = Bukkit.getPlayer(args[1]);
                         cancelRequest(targetPlayer);
-                    }
-                    else
+                    } else
                         cancelRequest(sender);
                     break;
                 case "cancelAll":
-                    cancelAllRequests(sender);
+                    if (sender.isOp()) cancelAllRequests(sender);
                 case "queue":
-                    openRequestQueue(sender);
+                    if (sender.isOp()) openRequestQueue(sender);
                     break;
             }
         }
@@ -96,6 +95,7 @@ public class Commands implements CommandExecutor {
         int requestCount = getRequests().size();
         for (Player player : Bukkit.getOnlinePlayers())
             cancelRequest(player);
+
         if (requestCount > 0)
             sendToAdmins(feedbackHeader + "Cancelled requests for " + requestCount + " players");
         else
