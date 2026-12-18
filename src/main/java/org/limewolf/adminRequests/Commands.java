@@ -25,9 +25,17 @@ public class Commands implements CommandExecutor {
     @Override
     public boolean onCommand(@NonNull CommandSender commandSender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
         if (commandSender instanceof Player sender) {
-            if (args.length == 0)
+            // No arguments -> (default commands)
+            if (args.length == 0) {
+                if (sender.isOp()) {
+                    openRequestQueue(sender);
+                } else {
+                    requestAdmin(sender, args);
+                }
                 return true;
+            }
 
+            // Arguments present
             switch (args[0]) {
                 case "request":
                     requestAdmin(sender, args);
