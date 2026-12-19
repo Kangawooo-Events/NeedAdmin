@@ -1,2 +1,3 @@
-org\limewolf\adminRequests\AdminRequests.class
-org\limewolf\adminRequests\Commands.class
+org/limewolf/adminRequests/AdminRequests.class
+org/limewolf/adminRequests/Commands.class
+org/limewolf/adminRequests/RequestInventoryHolder.class

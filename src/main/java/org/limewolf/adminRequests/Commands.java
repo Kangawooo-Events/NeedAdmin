@@ -8,7 +8,6 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
@@ -19,8 +18,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Commands implements CommandExecutor {
-    static String feedbackHeader = ChatColor.GRAY + "" + ChatColor.ITALIC + "[NeedAdmin] ";
+    private static String feedbackHeader = ChatColor.GRAY + "" + ChatColor.ITALIC + "[NeedAdmin] ";
     private final String[] instructionTooltips = {ChatColor.AQUA + "Left Click: Teleport", ChatColor.AQUA + "Right Click: Cancel"};
+
+    private static NamespacedKey messageNamespacedKey = new NamespacedKey("request", "message");
+    private static NamespacedKey isWaitingNamespacedKey = new NamespacedKey("request", "is_waiting");
 
     @Override
     public boolean onCommand(@NonNull CommandSender commandSender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
@@ -44,12 +46,16 @@ public class Commands implements CommandExecutor {
                     // Op cancel for other players
                     if (sender.isOp() && args[1] != null) {
                         Player targetPlayer = Bukkit.getPlayer(args[1]);
-                        cancelRequest(targetPlayer);
+                        if (targetPlayer != null)
+                            cancelRequest(targetPlayer);
                     } else
                         cancelRequest(sender);
                     break;
+
                 case "cancelAll":
                     if (sender.isOp()) cancelAllRequests(sender);
+                    break;
+
                 case "queue":
                     if (sender.isOp()) openRequestQueue(sender);
                     break;
@@ -72,8 +78,8 @@ public class Commands implements CommandExecutor {
         if (message.length() > 50) { message = message.substring(0, 50); }
 
         // Update player request data (message & isWaiting)
-        senderPlayer.getPersistentDataContainer().set(new NamespacedKey("request", "message"), PersistentDataType.STRING, message);
-        senderPlayer.getPersistentDataContainer().set(new NamespacedKey("request", "is_waiting"), PersistentDataType.BOOLEAN, true);
+        senderPlayer.getPersistentDataContainer().set(messageNamespacedKey, PersistentDataType.STRING, message);
+        senderPlayer.getPersistentDataContainer().set(isWaitingNamespacedKey, PersistentDataType.BOOLEAN, true);
 
         senderPlayer.sendMessage("Request sent! An admin with be with you soon\n "+ ChatColor.ITALIC + "\"" + message + "\"");
         sendToAdmins(feedbackHeader + senderPlayer.getName() + " has made a request");
@@ -81,10 +87,10 @@ public class Commands implements CommandExecutor {
 
     // Cancel a request
     public static void cancelRequest(Player player) {
-        Boolean isWaiting = player.getPersistentDataContainer().get(new NamespacedKey("request", "is_waiting"), PersistentDataType.BOOLEAN);
+        Boolean isWaiting = player.getPersistentDataContainer().get(isWaitingNamespacedKey, PersistentDataType.BOOLEAN);
 
         if (isWaiting) {
-            player.getPersistentDataContainer().set(new NamespacedKey("request", "is_waiting"), PersistentDataType.BOOLEAN, false);
+            player.getPersistentDataContainer().set(isWaitingNamespacedKey, PersistentDataType.BOOLEAN, false);
             player.sendMessage("[Needadmin] Your request has been cancelled");
             Bukkit.getConsoleSender().sendMessage("Cancelled request for " + player.getName());
         }
@@ -107,7 +113,7 @@ public class Commands implements CommandExecutor {
         List<Player> playerList = new ArrayList<Player>();
 
         for (Player player : Bukkit.getOnlinePlayers()) {
-            boolean isWaiting = player.getPersistentDataContainer().get(new NamespacedKey("request", "is_waiting"), PersistentDataType.BOOLEAN);
+            boolean isWaiting = player.getPersistentDataContainer().get(isWaitingNamespacedKey, PersistentDataType.BOOLEAN);
             if (isWaiting)
                 playerList.add(player);
         }
@@ -124,16 +130,17 @@ public class Commands implements CommandExecutor {
     public void openRequestQueue(Player sender) {
         List<Player> requestList = getRequests();
         int requestCount = requestList.size();
-        if (requestCount > 0) {
+        if (requestCount == 0) {
             sender.sendMessage(ChatColor.RED + "Queue is empty");
             return;
         }
 
         // Create inventory
-        Inventory queueInventory = Bukkit.createInventory(sender, 36); // Potential error: More requests than max inventory capacity (multipage fix)
+        RequestInventoryHolder requestInventoryHolder = new RequestInventoryHolder(36, "NeedAdmin"); // Potential error: More requests than max inventory capacity (multipage fix)
 
         for (int i = 0; i < requestCount; i++) {
             Player player = requestList.get(i);
+            requestInventoryHolder.slotIndexToPlayerMap.put(i, player);
 
             // Create Player skull
             ItemStack playerIconStack = new ItemStack(Material.PLAYER_HEAD);
@@ -142,7 +149,7 @@ public class Commands implements CommandExecutor {
             playerIconSkullMeta.setOwningPlayer(player);
 
             // Get request message
-            String message = sender.getPersistentDataContainer().get(new NamespacedKey("request", "message"), PersistentDataType.STRING);
+            String message = sender.getPersistentDataContainer().get(messageNamespacedKey, PersistentDataType.STRING);
 
             // Create Item
             playerIconMeta.setDisplayName(player.getName()); // change colour later
@@ -150,9 +157,9 @@ public class Commands implements CommandExecutor {
             playerIconStack.setItemMeta(playerIconMeta);
 
             // Add to inventory items
-            queueInventory.setItem(i, playerIconStack);
+            requestInventoryHolder.getInventory().setItem(i, playerIconStack);
         }
 
-        sender.openInventory(queueInventory);
+        sender.openInventory(requestInventoryHolder.getInventory());
     }
 }
