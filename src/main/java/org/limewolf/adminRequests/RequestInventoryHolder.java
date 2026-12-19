@@ -20,12 +20,4 @@ public class RequestInventoryHolder implements InventoryHolder {
     public @NotNull Inventory getInventory() {
         return inventory;
     }
-
-    public void setPlayerAtSlot(int slot, Player player) {
-        slotIndexToPlayerMap.put(slot, player);
-    }
-
-    public Player getPlayerAtSlot(int slot) {
-        return slotIndexToPlayerMap.get(slot);
-    }
 }

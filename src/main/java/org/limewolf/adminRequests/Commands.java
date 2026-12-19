@@ -1,5 +1,6 @@
 package org.limewolf.adminRequests;
 
+import it.unimi.dsi.fastutil.floats.AbstractFloatList;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -12,6 +13,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitRunnable;
 import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
@@ -19,10 +22,46 @@ import java.util.List;
 
 public class Commands implements CommandExecutor {
     private static String feedbackHeader = ChatColor.GRAY + "" + ChatColor.ITALIC + "[NeedAdmin] ";
-    private final String[] instructionTooltips = {ChatColor.AQUA + "Left Click: Teleport", ChatColor.AQUA + "Right Click: Cancel"};
+    private final static String[] instructionTooltips = {ChatColor.AQUA + "Left Click: Teleport", ChatColor.AQUA + "Right Click: Cancel"};
+    public final static List<Player> operatorsViewingQueueList = new ArrayList<Player>();
 
-    private static NamespacedKey messageNamespacedKey = new NamespacedKey("request", "message");
-    private static NamespacedKey isWaitingNamespacedKey = new NamespacedKey("request", "is_waiting");
+    public static NamespacedKey messageNamespacedKey = new NamespacedKey("request", "message");
+    public static NamespacedKey isWaitingNamespacedKey = new NamespacedKey("request", "is_waiting");
+    public static NamespacedKey timeoutNamespacedKey = new NamespacedKey("request", "timeout");
+    public static NamespacedKey acceptedByNamespacedKey = new NamespacedKey("request", "helped_by");
+
+    public Commands(JavaPlugin plugin) {
+        BukkitRunnable requestTimeoutRunnable = new BukkitRunnable() {
+            @Override
+            public void run() {
+                for (Player player : Bukkit.getOnlinePlayers()) {
+                    Integer remainingTime = player.getPersistentDataContainer().get(timeoutNamespacedKey, PersistentDataType.INTEGER);
+
+                    if (remainingTime == null || remainingTime == -1)
+                        continue;
+
+                    if (remainingTime > 1) {
+                        player.getPersistentDataContainer().set(timeoutNamespacedKey, PersistentDataType.INTEGER, remainingTime - 1);
+                    }
+                    else {
+                        cancelRequest(player);
+                        player.getPersistentDataContainer().set(timeoutNamespacedKey, PersistentDataType.INTEGER, -1);
+                    }
+                }
+
+                boolean isQueueEmpty = getRequests().isEmpty();
+
+                for (Player player : Bukkit.getOnlinePlayers()) {
+                    if (operatorsViewingQueueList.contains(player))
+                        if (isQueueEmpty)
+                            player.closeInventory();
+                        else
+                            openRequestQueue(player);
+                }
+            }
+        };
+        requestTimeoutRunnable.runTaskTimer(plugin, 0, 20);
+    }
 
     @Override
     public boolean onCommand(@NonNull CommandSender commandSender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
@@ -44,10 +83,15 @@ public class Commands implements CommandExecutor {
                     break;
                 case "cancel":
                     // Op cancel for other players
-                    if (sender.isOp() && args[1] != null) {
+                    if (sender.isOp() && args.length > 1) {
                         Player targetPlayer = Bukkit.getPlayer(args[1]);
                         if (targetPlayer != null)
-                            cancelRequest(targetPlayer);
+                            if (cancelRequest(targetPlayer))
+                                sender.sendMessage("[NEEDADMIN] Cancelled request for " + targetPlayer.getName());
+                            else
+                                sender.sendMessage("[NEEDADMIN] No request found");
+
+
                     } else
                         cancelRequest(sender);
                     break;
@@ -58,6 +102,9 @@ public class Commands implements CommandExecutor {
 
                 case "queue":
                     if (sender.isOp()) openRequestQueue(sender);
+                    break;
+                case "setAcceptedTimeout":
+                    // need to implement a system where users can change the timeout after a request has been accepted
                     break;
             }
         }
@@ -81,19 +128,22 @@ public class Commands implements CommandExecutor {
         senderPlayer.getPersistentDataContainer().set(messageNamespacedKey, PersistentDataType.STRING, message);
         senderPlayer.getPersistentDataContainer().set(isWaitingNamespacedKey, PersistentDataType.BOOLEAN, true);
 
-        senderPlayer.sendMessage("Request sent! An admin with be with you soon\n "+ ChatColor.ITALIC + "\"" + message + "\"");
+        senderPlayer.sendMessage("Request sent! An admin with be with you soon\n "+ ChatColor.ITALIC + "\"" + message.strip() + "\"");
         sendToAdmins(feedbackHeader + senderPlayer.getName() + " has made a request");
     }
 
     // Cancel a request
-    public static void cancelRequest(Player player) {
+    public static boolean cancelRequest(Player player) {
         Boolean isWaiting = player.getPersistentDataContainer().get(isWaitingNamespacedKey, PersistentDataType.BOOLEAN);
 
         if (isWaiting) {
+            player.getPersistentDataContainer().set(timeoutNamespacedKey, PersistentDataType.INTEGER, -1);
             player.getPersistentDataContainer().set(isWaitingNamespacedKey, PersistentDataType.BOOLEAN, false);
             player.sendMessage("[Needadmin] Your request has been cancelled");
             Bukkit.getConsoleSender().sendMessage("Cancelled request for " + player.getName());
+            return true;
         }
+        return false;
     }
 
     // Cancel all requests
@@ -127,7 +177,7 @@ public class Commands implements CommandExecutor {
     }
 
     // Open request queue in inventory
-    public void openRequestQueue(Player sender) {
+    public static void openRequestQueue(Player sender) {
         List<Player> requestList = getRequests();
         int requestCount = requestList.size();
         if (requestCount == 0) {
@@ -149,11 +199,24 @@ public class Commands implements CommandExecutor {
             playerIconSkullMeta.setOwningPlayer(player);
 
             // Get request message
-            String message = sender.getPersistentDataContainer().get(messageNamespacedKey, PersistentDataType.STRING);
+            String message =  ChatColor.WHITE + "\"" + player.getPersistentDataContainer().get(messageNamespacedKey, PersistentDataType.STRING).strip() + "\"";
 
             // Create Item
-            playerIconMeta.setDisplayName(player.getName()); // change colour later
-            playerIconMeta.setLore(List.of(message, "", instructionTooltips[0], instructionTooltips[1]));
+            playerIconMeta.setDisplayName(ChatColor.YELLOW + player.getName()); // change colour later
+            Integer remainingTime = player.getPersistentDataContainer().get(timeoutNamespacedKey, PersistentDataType.INTEGER);
+            String nameOfAcceptedAdmin = player.getPersistentDataContainer().get(acceptedByNamespacedKey, PersistentDataType.STRING);
+            if (remainingTime != null && nameOfAcceptedAdmin != null && remainingTime > 0)
+                playerIconMeta.setLore(List.of(
+                        message,
+                        "",
+                        instructionTooltips[0],
+                        instructionTooltips[1],
+                        "",
+                        ChatColor.GREEN + "Request accepted by " + nameOfAcceptedAdmin,
+                        ChatColor.GREEN + "Auto cancels in " + remainingTime + "s"
+                ));
+            else
+                playerIconMeta.setLore(List.of(message, "", instructionTooltips[0], instructionTooltips[1]));
             playerIconStack.setItemMeta(playerIconMeta);
 
             // Add to inventory items
@@ -161,5 +224,6 @@ public class Commands implements CommandExecutor {
         }
 
         sender.openInventory(requestInventoryHolder.getInventory());
+        operatorsViewingQueueList.add(sender);
     }
 }
