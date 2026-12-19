@@ -8,6 +8,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
 
+// Inventory class for queue UI
 public class RequestInventoryHolder implements InventoryHolder {
     public final HashMap<Integer, Player> slotIndexToPlayerMap = new HashMap<>();
     private final Inventory inventory;

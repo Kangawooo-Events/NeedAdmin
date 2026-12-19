@@ -1,6 +1,5 @@
 package org.limewolf.adminRequests;
 
-import it.unimi.dsi.fastutil.floats.AbstractFloatList;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -21,18 +20,26 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Commands implements CommandExecutor {
+    // String styles
     private static String feedbackHeader = ChatColor.GRAY + "" + ChatColor.ITALIC + "[NeedAdmin] ";
-    private final static String[] instructionTooltips = {ChatColor.AQUA + "Left Click: Teleport", ChatColor.AQUA + "Right Click: Cancel"};
+
+    // List of admins currently with queue open
     public final static List<Player> operatorsViewingQueueList = new ArrayList<Player>();
 
+    // Message string
     public static NamespacedKey messageNamespacedKey = new NamespacedKey("request", "message");
+    // Has a request
     public static NamespacedKey isWaitingNamespacedKey = new NamespacedKey("request", "is_waiting");
+    // Time until auto cancel after accepted
     public static NamespacedKey timeoutNamespacedKey = new NamespacedKey("request", "timeout");
+    // Admin name who helped
     public static NamespacedKey acceptedByNamespacedKey = new NamespacedKey("request", "helped_by");
 
     public Commands(JavaPlugin plugin) {
         BukkitRunnable requestTimeoutRunnable = new BukkitRunnable() {
             @Override
+
+            // Timeout runnable responsible for the auto cancel after a request is answered
             public void run() {
                 for (Player player : Bukkit.getOnlinePlayers()) {
                     Integer remainingTime = player.getPersistentDataContainer().get(timeoutNamespacedKey, PersistentDataType.INTEGER);
@@ -40,17 +47,20 @@ public class Commands implements CommandExecutor {
                     if (remainingTime == null || remainingTime == -1)
                         continue;
 
+                    // Decrement timer
                     if (remainingTime > 1) {
                         player.getPersistentDataContainer().set(timeoutNamespacedKey, PersistentDataType.INTEGER, remainingTime - 1);
                     }
+                    // If timer finishes, cancel request & update player timer attribute
                     else {
                         cancelRequest(player);
                         player.getPersistentDataContainer().set(timeoutNamespacedKey, PersistentDataType.INTEGER, -1);
                     }
                 }
 
-                boolean isQueueEmpty = getRequests().isEmpty();
+                boolean isQueueEmpty = getWaitingPlayers().isEmpty();
 
+                // Refresh queue UI for admins
                 for (Player player : Bukkit.getOnlinePlayers()) {
                     if (operatorsViewingQueueList.contains(player))
                         if (isQueueEmpty)
@@ -91,8 +101,8 @@ public class Commands implements CommandExecutor {
                             else
                                 sender.sendMessage("[NEEDADMIN] No request found");
 
-
                     } else
+                        // players cancel their own request
                         cancelRequest(sender);
                     break;
 
@@ -148,7 +158,7 @@ public class Commands implements CommandExecutor {
 
     // Cancel all requests
     public static void cancelAllRequests(Player sender) {
-        int requestCount = getRequests().size();
+        int requestCount = getWaitingPlayers().size();
         for (Player player : Bukkit.getOnlinePlayers())
             cancelRequest(player);
 
@@ -159,7 +169,7 @@ public class Commands implements CommandExecutor {
     }
 
     // Get count of current requests
-    public static List<Player> getRequests() {
+    public static List<Player> getWaitingPlayers() {
         List<Player> playerList = new ArrayList<Player>();
 
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -178,8 +188,10 @@ public class Commands implements CommandExecutor {
 
     // Open request queue in inventory
     public static void openRequestQueue(Player sender) {
-        List<Player> requestList = getRequests();
+        // Find request counts
+        List<Player> requestList = getWaitingPlayers();
         int requestCount = requestList.size();
+        // Send if no current requests
         if (requestCount == 0) {
             sender.sendMessage(ChatColor.RED + "Queue is empty");
             return;
@@ -193,30 +205,37 @@ public class Commands implements CommandExecutor {
             requestInventoryHolder.slotIndexToPlayerMap.put(i, player);
 
             // Create Player skull
-            ItemStack playerIconStack = new ItemStack(Material.PLAYER_HEAD);
-            ItemMeta playerIconMeta = playerIconStack.getItemMeta();
-            SkullMeta playerIconSkullMeta = (SkullMeta) playerIconMeta;
-            playerIconSkullMeta.setOwningPlayer(player);
+            ItemStack playerIconStack = new ItemStack(Material.PLAYER_HEAD); // Stack of type playerHead
+            ItemMeta playerIconMeta = playerIconStack.getItemMeta(); // Get data of new player skull item
+            SkullMeta playerIconSkullMeta = (SkullMeta) playerIconMeta; // Convert to skull meta type
+            playerIconSkullMeta.setOwningPlayer(player); // Apply current player to skull data
 
-            // Get request message
+            // Get request message + format
             String message =  ChatColor.WHITE + "\"" + player.getPersistentDataContainer().get(messageNamespacedKey, PersistentDataType.STRING).strip() + "\"";
 
-            // Create Item
-            playerIconMeta.setDisplayName(ChatColor.YELLOW + player.getName()); // change colour later
+            // Get player data
             Integer remainingTime = player.getPersistentDataContainer().get(timeoutNamespacedKey, PersistentDataType.INTEGER);
             String nameOfAcceptedAdmin = player.getPersistentDataContainer().get(acceptedByNamespacedKey, PersistentDataType.STRING);
+
+            // Name
+            playerIconMeta.setDisplayName(ChatColor.YELLOW + player.getName());
+
+            // Lore (dependent on timer)
             if (remainingTime != null && nameOfAcceptedAdmin != null && remainingTime > 0)
                 playerIconMeta.setLore(List.of(
                         message,
                         "",
-                        instructionTooltips[0],
-                        instructionTooltips[1],
+                        ChatColor.AQUA + "Left Click: Teleport",
+                        ChatColor.AQUA + "Right Click: Cancel",
                         "",
                         ChatColor.GREEN + "Request accepted by " + nameOfAcceptedAdmin,
                         ChatColor.GREEN + "Auto cancels in " + remainingTime + "s"
                 ));
             else
-                playerIconMeta.setLore(List.of(message, "", instructionTooltips[0], instructionTooltips[1]));
+                playerIconMeta.setLore(List.of(message,
+                        "",
+                        ChatColor.AQUA + "Left Click: Teleport",
+                        ChatColor.AQUA + "Right Click: Cancel"));
             playerIconStack.setItemMeta(playerIconMeta);
 
             // Add to inventory items

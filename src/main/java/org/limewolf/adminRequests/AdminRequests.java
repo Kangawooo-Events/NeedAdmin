@@ -2,7 +2,6 @@ package org.limewolf.adminRequests;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.command.Command;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -43,6 +42,7 @@ public final class AdminRequests extends JavaPlugin implements Listener {
                 // Op cancel for other players
                 if (args.length == 2 && args[0].equals("cancel") && sender.isOp())
                     for (Player p : Bukkit.getOnlinePlayers()) {
+                        // Check if player has a outstanding request
                         Boolean isWaiting = p.getPersistentDataContainer().get(Commands.isWaitingNamespacedKey, PersistentDataType.BOOLEAN);
                         if (isWaiting)
                             out.add(p.getName());
@@ -51,6 +51,7 @@ public final class AdminRequests extends JavaPlugin implements Listener {
                 return out;
             });
 
+            // Start listener
             Bukkit.getPluginManager().registerEvents(this, this);
         }
     }
@@ -62,21 +63,27 @@ public final class AdminRequests extends JavaPlugin implements Listener {
         Commands.cancelRequest(player);
     }
 
+    // Update list of admins viewing queue on inv close, used for auto cancel timer in queue UI
     @EventHandler
     private void onInventoryClose(InventoryCloseEvent e) {
+        // Check if inventory is the request queue
         Inventory topInventory = e.getView().getTopInventory();
-        if (topInventory.getHolder() instanceof RequestInventoryHolder requestInventoryHolder) {
+        if (topInventory.getHolder() instanceof RequestInventoryHolder) {
+            // remove player from list
             Player sender = (Player) e.getPlayer();
             Commands.operatorsViewingQueueList.remove(sender);
         }
     }
 
+    // Click events in queue UI
     @EventHandler
     private void onInventoryClick(InventoryClickEvent e) {
         Inventory topInventory = e.getView().getTopInventory();
         if (topInventory.getHolder() instanceof RequestInventoryHolder requestInventoryHolder) {
+            // Cancel click event
             e.setCancelled(true);
             int slotIndex = e.getSlot();
+            // Get players
             Player sender = (Player) e.getWhoClicked();
             Player clickedPlayer = requestInventoryHolder.slotIndexToPlayerMap.get(slotIndex);
 
@@ -85,16 +92,22 @@ public final class AdminRequests extends JavaPlugin implements Listener {
             }
 
             switch (e.getClick()) {
+                // Teleport & Accept
                 case ClickType.LEFT:
                     sender.teleport(clickedPlayer);
                     topInventory.close();
+                    // Messages
                     sender.sendMessage("[NEEDADMIN] Teleported to " + clickedPlayer.getName());
                     clickedPlayer.sendMessage(ChatColor.GREEN + "[NEEDADMIN] You are now being helped by: " + sender.getName());
+                    // Update player attributes
                     clickedPlayer.getPersistentDataContainer().set(Commands.timeoutNamespacedKey, PersistentDataType.INTEGER, 20); // will need to change to custom logic when command to change exists
                     clickedPlayer.getPersistentDataContainer().set(Commands.acceptedByNamespacedKey, PersistentDataType.STRING, sender.getName());
                     break;
+
+                // Cancel
                 case ClickType.RIGHT:
                     Commands.cancelRequest(clickedPlayer);
+                    // Refresh UI
                     topInventory.close();
                     Commands.openRequestQueue(sender);
 
