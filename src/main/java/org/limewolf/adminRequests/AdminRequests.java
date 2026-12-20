@@ -66,8 +66,9 @@ public final class AdminRequests extends JavaPlugin implements Listener {
     // Update list of admins viewing queue on inv close, used for auto cancel timer in queue UI
     @EventHandler
     private void onInventoryClose(InventoryCloseEvent e) {
-        // Check if inventory is the request queue
         Inventory topInventory = e.getView().getTopInventory();
+
+        // Check if inventory is the request queue
         if (topInventory.getHolder() instanceof RequestInventoryHolder) {
             // remove player from list
             Player sender = (Player) e.getPlayer();
@@ -83,6 +84,7 @@ public final class AdminRequests extends JavaPlugin implements Listener {
             // Cancel click event
             e.setCancelled(true);
             int slotIndex = e.getSlot();
+
             // Get players
             Player sender = (Player) e.getWhoClicked();
             Player clickedPlayer = requestInventoryHolder.slotIndexToPlayerMap.get(slotIndex);
@@ -96,17 +98,21 @@ public final class AdminRequests extends JavaPlugin implements Listener {
                 case ClickType.LEFT:
                     sender.teleport(clickedPlayer);
                     topInventory.close();
+
                     // Messages
                     sender.sendMessage("[NEEDADMIN] Teleported to " + clickedPlayer.getName());
                     clickedPlayer.sendMessage(ChatColor.GREEN + "[NEEDADMIN] You are now being helped by: " + sender.getName());
+
                     // Update player attributes
                     clickedPlayer.getPersistentDataContainer().set(Commands.timeoutNamespacedKey, PersistentDataType.INTEGER, 20); // will need to change to custom logic when command to change exists
                     clickedPlayer.getPersistentDataContainer().set(Commands.acceptedByNamespacedKey, PersistentDataType.STRING, sender.getName());
+
                     break;
 
                 // Cancel
                 case ClickType.RIGHT:
                     Commands.cancelRequest(clickedPlayer);
+
                     // Refresh UI
                     topInventory.close();
                     Commands.openRequestQueue(sender);

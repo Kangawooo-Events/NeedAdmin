@@ -38,21 +38,17 @@ public class Commands implements CommandExecutor {
     public Commands(JavaPlugin plugin) {
         BukkitRunnable requestTimeoutRunnable = new BukkitRunnable() {
             @Override
-
-            // Timeout runnable responsible for the auto cancel after a request is answered
-            public void run() {
+            public void run() { // Request timeout runnable responsible for the auto cancel after a request is answered
                 for (Player player : Bukkit.getOnlinePlayers()) {
                     Integer remainingTime = player.getPersistentDataContainer().get(timeoutNamespacedKey, PersistentDataType.INTEGER);
 
                     if (remainingTime == null || remainingTime == -1)
                         continue;
 
-                    // Decrement timer
-                    if (remainingTime > 1) {
+                    if (remainingTime > 1) { // Decrement timer
                         player.getPersistentDataContainer().set(timeoutNamespacedKey, PersistentDataType.INTEGER, remainingTime - 1);
                     }
-                    // If timer finishes, cancel request & update player timer attribute
-                    else {
+                    else { // If timer finishes, cancel request & update player timer attribute
                         cancelRequest(player);
                         player.getPersistentDataContainer().set(timeoutNamespacedKey, PersistentDataType.INTEGER, -1);
                     }
@@ -91,6 +87,7 @@ public class Commands implements CommandExecutor {
                 case "request":
                     requestAdmin(sender, args);
                     break;
+
                 case "cancel":
                     // Op cancel for other players
                     if (sender.isOp() && args.length > 1) {
@@ -113,6 +110,7 @@ public class Commands implements CommandExecutor {
                 case "queue":
                     if (sender.isOp()) openRequestQueue(sender);
                     break;
+
                 case "setAcceptedTimeout":
                     // need to implement a system where users can change the timeout after a request has been accepted
                     break;
@@ -188,9 +186,10 @@ public class Commands implements CommandExecutor {
 
     // Open request queue in inventory
     public static void openRequestQueue(Player sender) {
-        // Find request counts
+        // Gets both requests and number of requests
         List<Player> requestList = getWaitingPlayers();
         int requestCount = requestList.size();
+
         // Send if no current requests
         if (requestCount == 0) {
             sender.sendMessage(ChatColor.RED + "Queue is empty");
@@ -213,14 +212,14 @@ public class Commands implements CommandExecutor {
             // Get request message + format
             String message =  ChatColor.WHITE + "\"" + player.getPersistentDataContainer().get(messageNamespacedKey, PersistentDataType.STRING).strip() + "\"";
 
-            // Get player data
+            // Get timeout data for requests as well as who accepted the request
             Integer remainingTime = player.getPersistentDataContainer().get(timeoutNamespacedKey, PersistentDataType.INTEGER);
             String nameOfAcceptedAdmin = player.getPersistentDataContainer().get(acceptedByNamespacedKey, PersistentDataType.STRING);
 
-            // Name
+            // Sets Item Name
             playerIconMeta.setDisplayName(ChatColor.YELLOW + player.getName());
 
-            // Lore (dependent on timer)
+            // Sets request item's lore (dependent on if accepted or not)
             if (remainingTime != null && nameOfAcceptedAdmin != null && remainingTime > 0)
                 playerIconMeta.setLore(List.of(
                         message,
@@ -231,11 +230,13 @@ public class Commands implements CommandExecutor {
                         ChatColor.GREEN + "Request accepted by " + nameOfAcceptedAdmin,
                         ChatColor.GREEN + "Auto cancels in " + remainingTime + "s"
                 ));
-            else
+            else {
                 playerIconMeta.setLore(List.of(message,
                         "",
                         ChatColor.AQUA + "Left Click: Teleport",
                         ChatColor.AQUA + "Right Click: Cancel"));
+            }
+
             playerIconStack.setItemMeta(playerIconMeta);
 
             // Add to inventory items
